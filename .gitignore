@@ -224,3 +224,6 @@ __marimo__/
 
 # Local project instructions
 /AGENTS.md
+
+# Downloaded MediaPipe model
+/models/hand_landmarker.task
