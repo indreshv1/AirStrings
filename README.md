@@ -93,3 +93,34 @@ Run the gesture, string engine, and preview tests without a webcam.
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## Module 4 — Plucked-string audio
+
+Run the keyboard sound test from PowerShell in the repository root. It runs in the terminal and needs no webcam or hand-tracking model.
+
+```powershell
+.\.venv\Scripts\python.exe -m airstrings.audio_test
+```
+
+- Press **A S D F G H J K** to play the eight notes from C3 to C4.
+- Tap several keys quickly to hear notes ring together, or press **Space** to play a C major chord.
+- Press **Q** or **Esc** to exit.
+
+Use `--volume` (0 to 1, default 0.77) and `--decay` (0.05 to 5 seconds, default 1.5) to change the loudness and ring time.
+
+```powershell
+.\.venv\Scripts\python.exe -m airstrings.audio_test --volume 0.4 --decay 2.5
+```
+
+If the default output is unavailable or you want to use a different speaker or headset, list the devices and pass the index of a device with output channels.
+
+```powershell
+.\.venv\Scripts\python.exe -m sounddevice
+.\.venv\Scripts\python.exe -m airstrings.audio_test --device 3
+```
+
+`airstrings/audio_engine.py` generates each pluck with NumPy. A short, softened pick attack gives way to a warmer string tone. Karplus–Strong synthesis smooths the pulse each time it passes through the delay loop, so the string loses brightness as it rings. A SoundDevice callback mixes up to 12 voices in the background and lowers the mix gain when peaks approach the output ceiling. Extra plucks are dropped when all voices are busy.
+
+For future use with virtual strings, pass `Segment.length` to `frequency_from_length()` and pass that frequency to `AudioEngine.pluck()`. Doubling the length halves the pitch. The mapping clamps lengths to 40–640 preview pixels, which gives a range of approximately 82.4–1318.5 Hz (E2–E6).
+
+Run all automated tests, including audio tests that simulate the output device, with the same `unittest` command above.
